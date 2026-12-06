@@ -18,8 +18,6 @@ that can be installed without Expo Go.
 
 - **[View Expo EAS Build](https://expo.dev/accounts/dimitar22312/projects/autocare-react-native/builds/cf58c2ba-8efe-47ad-8832-79292632b1e3)**
 
-## Functional Guide
-
 ## Development Setup
 
 ### Requirements
@@ -64,6 +62,8 @@ npx expo start
 ```
 
 Scan the QR code using Expo Go or run the application on an Android emulator.
+
+## Functional Guide
 
 ### 1. Project Overview
 
