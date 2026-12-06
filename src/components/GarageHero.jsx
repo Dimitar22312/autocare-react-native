@@ -9,7 +9,7 @@ export default function GarageHero() {
                 styles.container,
                 {
                     width,
-                    marginRight: -20,
+                    marginLeft: -20,
                 },
             ]}
             >

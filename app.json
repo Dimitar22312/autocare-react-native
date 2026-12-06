@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.dimitar22312.autocare",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,6 +27,12 @@
       "@react-native-community/datetimepicker",
       "expo-notifications",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3fbec7af-b96e-40f2-b2d4-a7636b0d521c"
+      }
+    },
+    "owner": "dimitar22312"
   }
 }

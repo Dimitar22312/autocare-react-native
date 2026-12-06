@@ -4,6 +4,7 @@ import {
     StyleSheet,
 } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +31,7 @@ const Tab = createBottomTabNavigator();
 
 function GarageTabs() {
     const { badgeCount } = useReminders();
+    const insets = useSafeAreaInsets();
 
     return (
         <Tab.Navigator
@@ -44,9 +46,9 @@ function GarageTabs() {
                     borderTopWidth: 0,
                     elevation: 0,
                     shadowOpacity: 0,
-                    height: 65,
+                    height: 65 + insets.bottom,
                     paddingTop: 6,
-                    paddingBottom: 8,
+                    paddingBottom: 8 + insets.bottom,
                 },
 
                 sceneStyle: {
