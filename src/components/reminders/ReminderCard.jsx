@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import {
     View,
     Text,
@@ -6,6 +8,7 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 export default function ReminderCard({
     reminder,
@@ -15,6 +18,8 @@ export default function ReminderCard({
     onToggleCompleted,
     disabled = false,
 }) {
+    const swipeableRef = useRef(null);
+
     const isCompleted = reminder.is_completed;
 
     const today = new Date();
@@ -47,135 +52,272 @@ export default function ReminderCard({
             ? '#EF4444'
             : '#FF7A00';
 
+    function editHandler() {
+        if (disabled) {
+            return;
+        }
+
+        swipeableRef.current?.close();
+
+        onEdit();
+    }
+
+    function deleteHandler() {
+        if (disabled) {
+            return;
+        }
+
+        swipeableRef.current?.close();
+
+        onDelete();
+    }
+
+    function toggleCompletedHandler() {
+        if (disabled) {
+            return;
+        }
+
+        swipeableRef.current?.close();
+
+        onToggleCompleted();
+    }
+
+    function renderLeftActions() {
+        return (
+            <Pressable
+                style={[
+                    styles.swipeEditButton,
+                    disabled && styles.disabledButton,
+                ]}
+                onPress={editHandler}
+                disabled={disabled}
+                accessibilityRole="button"
+                accessibilityLabel="Edit reminder"
+            >
+                <Ionicons
+                    name="create-outline"
+                    size={26}
+                    color="#FFFFFF"
+                />
+
+                <Text style={styles.swipeActionText}>
+                    Edit
+                </Text>
+            </Pressable>
+        );
+    }
+
+    function renderRightActions() {
+        return (
+            <Pressable
+                style={[
+                    styles.swipeDeleteButton,
+                    disabled && styles.disabledButton,
+                ]}
+                onPress={deleteHandler}
+                disabled={disabled}
+                accessibilityRole="button"
+                accessibilityLabel="Delete reminder"
+            >
+                <Ionicons
+                    name="trash-outline"
+                    size={26}
+                    color="#FFFFFF"
+                />
+
+                <Text style={styles.swipeActionText}>
+                    Delete
+                </Text>
+            </Pressable>
+        );
+    }
+
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
-                <View style={styles.iconContainer}>
-                    <Ionicons
-                        name={
-                            isCompleted
-                                ? 'checkmark-circle-outline'
-                                : 'notifications-outline'
-                        }
-                        size={24}
-                        color="#FF7A00"
-                    />
+        <ReanimatedSwipeable
+            ref={swipeableRef}
+            enabled={!disabled}
+            renderLeftActions={renderLeftActions}
+            renderRightActions={renderRightActions}
+            leftThreshold={45}
+            rightThreshold={45}
+            overshootLeft={false}
+            overshootRight={false}
+            friction={2}
+            containerStyle={styles.swipeContainer}
+        >
+            <View style={styles.container}>
+                <View style={styles.header}>
+                    <View style={styles.iconContainer}>
+                        <Ionicons
+                            name={
+                                isCompleted
+                                    ? 'checkmark-circle-outline'
+                                    : 'notifications-outline'
+                            }
+                            size={24}
+                            color="#FF7A00"
+                        />
+                    </View>
+
+                    <View style={styles.titleContainer}>
+                        <Text style={styles.title}>
+                            {reminder.title}
+                        </Text>
+
+                        <Text style={styles.vehicleName}>
+                            {vehicle
+                                ? `${vehicle.brand} ${vehicle.model}`
+                                : 'Vehicle'}
+                        </Text>
+                    </View>
                 </View>
 
-                <View style={styles.titleContainer}>
-                    <Text style={styles.title}>
-                        {reminder.title}
-                    </Text>
+                <View style={styles.details}>
+                    <View style={styles.dateRow}>
+                        <Ionicons
+                            name="calendar-outline"
+                            size={18}
+                            color="#9CA3AF"
+                        />
 
-                    <Text style={styles.vehicleName}>
-                        {vehicle
-                            ? `${vehicle.brand} ${vehicle.model}`
-                            : 'Vehicle'}
-                    </Text>
-                </View>
-            </View>
+                        <Text style={styles.dateText}>
+                            {reminder.due_date}
+                        </Text>
+                    </View>
 
-            <View style={styles.details}>
-                <View style={styles.dateRow}>
-                    <Ionicons
-                        name="calendar-outline"
-                        size={18}
-                        color="#9CA3AF"
-                    />
-
-                    <Text style={styles.dateText}>
-                        {reminder.due_date}
-                    </Text>
-                </View>
-
-                <View
-                    style={[
-                        styles.statusBadge,
-                        {
-                            borderColor: statusColor,
-                        },
-                    ]}
-                >
-                    <Text
+                    <View
                         style={[
-                            styles.statusText,
+                            styles.statusBadge,
                             {
-                                color: statusColor,
+                                borderColor: statusColor,
                             },
                         ]}
                     >
-                        {status}
+                        <Text
+                            style={[
+                                styles.statusText,
+                                {
+                                    color: statusColor,
+                                },
+                            ]}
+                        >
+                            {status}
+                        </Text>
+                    </View>
+                </View>
+
+                {!!reminder.description && (
+                    <Text style={styles.description}>
+                        {reminder.description}
                     </Text>
+                )}
+
+                <View style={styles.divider} />
+
+                <View style={styles.actions}>
+                    <Pressable
+                        style={[
+                            styles.completeButton,
+                            disabled && styles.disabledButton,
+                        ]}
+                        onPress={toggleCompletedHandler}
+                        disabled={disabled}
+                    >
+                        <Ionicons
+                            name={
+                                isCompleted
+                                    ? 'arrow-undo-outline'
+                                    : 'checkmark-circle-outline'
+                            }
+                            size={19}
+                            color="#22C55E"
+                        />
+
+                        <Text style={styles.completeText}>
+                            {isCompleted
+                                ? 'Reopen'
+                                : 'Complete'}
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        style={[
+                            styles.actionButton,
+                            disabled && styles.disabledButton,
+                        ]}
+                        onPress={editHandler}
+                        disabled={disabled}
+                        accessibilityRole="button"
+                        accessibilityLabel="Edit reminder"
+                    >
+                        <Ionicons
+                            name="create-outline"
+                            size={20}
+                            color="#FF7A00"
+                        />
+                    </Pressable>
+
+                    <Pressable
+                        style={[
+                            styles.actionButton,
+                            disabled && styles.disabledButton,
+                        ]}
+                        onPress={deleteHandler}
+                        disabled={disabled}
+                        accessibilityRole="button"
+                        accessibilityLabel="Delete reminder"
+                    >
+                        <Ionicons
+                            name="trash-outline"
+                            size={20}
+                            color="#EF4444"
+                        />
+                    </Pressable>
                 </View>
             </View>
-
-            {!!reminder.description && (
-                <Text style={styles.description}>
-                    {reminder.description}
-                </Text>
-            )}
-
-            <View style={styles.divider} />
-
-            <View style={styles.actions}>
-                <Pressable
-                    style={styles.completeButton}
-                    onPress={onToggleCompleted}
-                    disabled={disabled}
-                >
-                    <Ionicons
-                        name={
-                            isCompleted
-                                ? 'arrow-undo-outline'
-                                : 'checkmark-circle-outline'
-                        }
-                        size={19}
-                        color="#22C55E"
-                    />
-
-                    <Text style={styles.completeText}>
-                        {isCompleted
-                            ? 'Reopen'
-                            : 'Complete'}
-                    </Text>
-                </Pressable>
-
-                <Pressable
-                    style={styles.actionButton}
-                    onPress={onEdit}
-                    disabled={disabled}
-                >
-                    <Ionicons
-                        name="create-outline"
-                        size={20}
-                        color="#FF7A00"
-                    />
-                </Pressable>
-
-                <Pressable
-                    style={styles.actionButton}
-                    onPress={onDelete}
-                    disabled={disabled}
-                >
-                    <Ionicons
-                        name="trash-outline"
-                        size={20}
-                        color="#EF4444"
-                    />
-                </Pressable>
-            </View>
-        </View>
+        </ReanimatedSwipeable>
     );
 }
 
 const styles = StyleSheet.create({
+    swipeContainer: {
+        marginBottom: 14,
+        borderRadius: 18,
+        overflow: 'hidden',
+    },
+
+    swipeEditButton: {
+        width: 95,
+        backgroundColor: '#FF7A00',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 8,
+    },
+
+    swipeDeleteButton: {
+        width: 95,
+        backgroundColor: '#B91C1C',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 8,
+    },
+
+    swipeActionText: {
+        color: '#FFFFFF',
+        fontSize: 13,
+        fontWeight: 'bold',
+    },
+
+    disabledButton: {
+        opacity: 0.6,
+    },
+
     container: {
         backgroundColor: '#1C212B',
         borderWidth: 1,
         borderColor: '#303641',
         borderRadius: 18,
         padding: 18,
-        marginBottom: 14,
     },
 
     header: {
