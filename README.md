@@ -18,6 +18,14 @@ that can be installed without Expo Go.
 
 - **[View Expo EAS Build](https://expo.dev/accounts/dimitar22312/projects/autocare-react-native/builds/cf58c2ba-8efe-47ad-8832-79292632b1e3)**
 
+### Android Installation
+
+1. Download the APK.
+2. Open it on an Android device.
+3. Allow installation if prompted.
+4. Install and launch AutoCare.
+5. Register or log in.
+
 ## Development Setup
 
 ### Requirements
